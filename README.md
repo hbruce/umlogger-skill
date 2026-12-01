@@ -10,7 +10,7 @@ An [Agent Skill](https://agentskills.io) that helps AI coding tools work with [U
 - **Log data:** create metrics and add past data without duplicates.
 - **Connect:** set up the [Umlogger MCP server](https://umlogger.com/docs/mcp).
 
-The skill tells your AI tool how to use Umlogger. The MCP server gives it access to your metrics. They're installed separately, and **installing the skill doesn't give it any access to your account**. You can add tracking to code without the MCP server.
+The skill tells your AI tool how to use Umlogger. The MCP server gives it access to your metrics. They're installed separately, and **installing the skill doesn't give it any access to your account**. If the MCP server isn't connected, the skill tells your AI tool to offer to help you connect it. With **Read and write** access, it can then create metrics for you. If you also allow ingest keys, it can save a metric's key locally and add code that logs data, so you don't need to copy the key. Keys keep working after you disconnect the app, until you replace them, so [read about the risks](https://umlogger.com/docs/mcp#security) first. You don't need the MCP server if the metric exists and its key is already in your app's secrets.
 
 ## Install
 
@@ -55,7 +55,7 @@ Your AI tool can use the skill when you mention Umlogger. In Claude Code, you ca
 
 - "Use Umlogger to compare signups for the last 30 days with the 30 days before."
 - "Why did API latency spike in Umlogger yesterday? Check for deploys."
-- "Add Umlogger tracking for completed orders. The key will be in `UMLOGGER_ORDERS_KEY`."
+- "Create an Umlogger metric for completed orders, and add tracking to my code."
 - "Add 'Deployed v2.3' to my error rate in Umlogger. The deploy finished at 14:05 UTC."
 
 AI can make mistakes, so review its changes before you approve them.

@@ -19,9 +19,22 @@ Choose carefully: the wrong type gives misleading charts. Send `1` to a `count` 
 ## Choose what to do
 
 - **Read or change metrics:** use the Umlogger MCP tools. Your app may add a prefix to their names, such as `mcp__umlogger__list_metrics` or `umlogger_list_metrics`.
-- **Umlogger tools are missing:** read [references/connect.md](references/connect.md). Don't make up results.
-- **Only write tools are missing:** the connection is probably read-only. Explain how to change that. Don't work around it with an API key.
-- **Add tracking to code:** read [references/tracking.md](references/tracking.md) first. You can do this without MCP if the user already has a metric and puts its ingest key in their secret store.
+- **Umlogger tools are missing:** [offer to connect MCP](#if-mcp-isnt-connected) before suggesting manual steps.
+- **Only write tools are missing:** the connection is probably read-only. If the task needs changes, offer to reconnect with **Read and write**, following [references/connect.md](references/connect.md). Don't work around it with an API key.
+- **Add tracking to code:** read [references/tracking.md](references/tracking.md) first. Do the whole task if you can: create the metric, get its key with `get_ingest_key`, save the key safely, and add the code.
+
+## If MCP isn't connected
+
+With MCP, you can do the Umlogger part of the task instead of sending the user to the website. So if the task needs to find, read, create, or change metrics and the tools are missing:
+
+1. **Check that they're really missing.** If your app loads tools only when needed, search for Umlogger first. They may also be set up but not signed in.
+2. **Offer to connect, and say how it helps with this task.** Say which access it needs: **Read only** for analysis, or **Read and write** to create metrics, log data, or add notes. For new tracking, they can also let you get ingest keys. Mention that keys keep working after the app is disconnected, until they're replaced. For example: "Umlogger isn't connected. If we connect it with Read and write access and ingest keys allowed, I can create the Signups metric, save its key locally, and add the tracking. You won't need to copy the key yourself. The key will keep working even if you disconnect the app, until you replace it. Want me to help set it up?"
+3. **If they agree, follow [references/connect.md](references/connect.md).** Make the setup changes you can. The user signs in and approves access themselves.
+4. **Check the connection, then continue the original task.** Don't make the user ask again. If the tools only appear after a restart or in a new session, say so before they restart, and give them a short prompt to continue with.
+
+While you wait, you can do work that doesn't need MCP, such as finding where to add tracking. Don't say a metric exists until you've checked or the user has confirmed it. Never make up results.
+
+Only give manual steps, such as creating the metric in the [console](https://umlogger.com/console/metrics), if the user doesn't want to connect, their app can't, or connecting doesn't work. If they say no, don't keep asking. They don't need MCP to add tracking for a metric that already exists if its ingest key is in their secret store, or will be. General questions about Umlogger don't need it either.
 
 ## Keep data and keys safe
 
@@ -29,7 +42,7 @@ Choose carefully: the wrong type gives misleading charts. Send `1` to a `count` 
 - **Only make changes the user asked for.** Investigating a metric isn't permission to annotate it. If the user clearly asked for a change and you have all the details, make it. Otherwise, ask first.
 - **Check before you write.** MCP can't edit or delete metrics, samples, or annotations. A metric's owner can delete samples in the console. New samples may also trigger alerts.
 - **Don't blindly retry writes.** Umlogger doesn't remove duplicates. If `log_sample`, `log_samples`, or `add_annotation` fails without a clear answer, such as a timeout, check whether it worked before trying again. If you can't tell, ask.
-- **Never ask the user to paste a key or token into the chat, and never print one.** Don't put real ones in code, commits, logs, or examples. If `get_metric` or `create_metric` returns an ingest URL, don't repeat it.
+- **Never ask the user to paste a key or token into the chat, and never print one.** Don't put real ones in code, commits, logs, or examples. If a tool returns an ingest key or URL, don't repeat it. Only call `get_ingest_key` if the user wants to add or set up tracking, for the metric they need. To save the key, follow [references/tracking.md](references/tracking.md#save-the-key).
 - **Don't send personal data** or secrets in metric names, slugs, or annotations. Samples contain only a number and a time.
 
 Umlogger uses four kinds of credential. Don't swap one for another:
@@ -67,7 +80,7 @@ Each period can have up to 1,000 buckets. Leave out `resolution` to choose the s
 
 ## Make changes
 
-**Create a metric:** use `list_metrics` to check that it doesn't already exist. The list only includes metrics the user can access, so another person's metric may already use that slug. Agree on the name and type, then call `create_metric`. Slugs can have lowercase letters and numbers, separated by single dots or hyphens, such as `api.latency-ms`. Include units in the name if they matter.
+**Create a metric:** use `list_metrics` to check that it doesn't already exist. The list only includes metrics the user can access, so another person's metric may already use that slug. Agree on the name and type, then call `create_metric` yourself instead of asking the user to create it. If the request already makes both clear, you don't need to ask again. If `create_metric` is missing, offer to connect MCP or reconnect with **Read and write**. Slugs can have lowercase letters and numbers, separated by single dots or hyphens, such as `api.latency-ms`. Include units in the name if they matter.
 
 **Annotate a deploy:** use `add_annotation` on each metric the user named. Use the actual deploy time and a short note, such as `Deployed v2.3`. If the deploy failed or you don't know when it happened, say so instead of guessing. Check `list_annotations` around that time first, so you don't add the same note twice.
 
